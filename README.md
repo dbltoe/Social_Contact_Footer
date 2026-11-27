@@ -446,6 +446,13 @@ Need help? Ask in the Forum Support Thread at zen-cart.com (https://www.zen-cart
 
 Source, issues and newer versions are on GitHub (https://github.com/dbltoe/Social_Contact_Footer).
 
+## Donations
+
+This plugin is free. If it has saved you time or money, a donation is always welcome.
+
+- Donate to JEANDRET, who maintains this plugin: https://myzencartzone.com/index.php?main_page=page&id=215
+- Donate to Zen Cart, the free, open-source software this plugin runs on: https://www.zen-cart.com/donate
+
 ## Changelog
 
 See `CHANGELOG.md`. Version 1.0.6 replaces the old HTML readme with this guide, opened from the ReadMe button in Plugin Manager.
