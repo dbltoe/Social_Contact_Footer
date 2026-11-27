@@ -459,6 +459,6 @@ See `CHANGELOG.md`. Version 1.0.6 replaces the old HTML readme with this guide, 
 
 ## License
 
-Social Contact Footer is free software under the GNU General Public License, version 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html); the full text is in `LICENSE`. Copyright © 2026 My Zen Cart Host (dbltoe).
+Social Contact Footer is free software under the GNU General Public License, version 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html); the full text is in `LICENSE`. Copyright © 2026 myZenCartZone.com (dbltoe).
 
 The bundled icon glyphs are original simplified drawings and are not the official logos of the services they represent. All trademarks belong to their respective owners, who are not affiliated with this plugin and do not endorse it.
