@@ -207,7 +207,7 @@ return [
         . $scfLinks,
     // Shown as the Author in Plugin Manager, and stored in
     // plugin_control.author / plugin_control_versions.author (varchar(64)).
-    'pluginAuthor' => 'My Zen Cart Host (dbltoe)',
+    'pluginAuthor' => 'myZenCartZone.com (dbltoe)',
     // ID from the Zen Cart Plugins Library -- the number after "vb" in
     // https://www.zen-cart.com/plugins/social-contact-footer-vb2447
     //
