@@ -3,7 +3,7 @@
 All notable changes to this project are recorded here. This project follows
 [Semantic Versioning](https://semver.org/).
 
-## [1.0.6] — 2026-11-11
+## [1.0.6] — 2026-12-02
 
 Nothing changes on the storefront or in the settings.
 
@@ -13,6 +13,8 @@ Nothing changes on the storefront or in the settings.
   Manager opens it inside the admin, for superusers only, in its own window
   (`index.php?cmd=social_contact_footer_readme`); it is no longer a public
   file under `zc_plugins/`. The same README.md is at the root of the download.
+- The guide has a Donations section.
+- The author is listed as myZenCartZone.com (dbltoe).
 
 Upgrading: put the v1.0.6 folder beside the old one and click **Upgrade** in
 Admin > Modules > Plugin Manager. Your settings and subscribers are kept.
