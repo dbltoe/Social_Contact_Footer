@@ -1,6 +1,22 @@
 Social Contact Footer -- changelog
 ==================================
 
+v1.0.7
+------
+Released 2026-12-09. Plugin Manager only. Nothing changes on the storefront
+or in the settings.
+
+Fixed
+- On Zen Cart v1.5.8, v2.0 and v2.1 the plugin's name in Plugin Manager now
+  follows the "Enable Social Contact Footer?" setting: "Social Contact Footer
+  - Mod Not Turned On" while the plugin is installed but switched off, and
+  plain "Social Contact Footer" once it is on. Before, the name never changed
+  on those releases, because the check ran before Zen Cart had read the
+  settings. v2.2 and later were not affected.
+
+Upgrading: put the v1.0.7 folder beside the old one and click Upgrade in
+Admin > Modules > Plugin Manager. Your settings and subscribers are kept.
+
 v1.0.6
 ------
 Released 2026-12-02.

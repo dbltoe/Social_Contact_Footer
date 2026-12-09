@@ -3,6 +3,26 @@
 All notable changes to this project are recorded here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.7] — 2026-12-09
+
+Plugin Manager only. Nothing changes on the storefront or in the settings.
+
+### Fixed
+
+- **The plugin's name in Plugin Manager follows the setting on v1.5.8, v2.0
+  and v2.1.** The name reads "Social Contact Footer - Mod Not Turned On"
+  while the plugin is installed but *Enable Social Contact Footer?* is off,
+  and plain "Social Contact Footer" once it is on. Before, the name never
+  changed on those releases: the check lived in an admin `extra_functions`
+  file, which Zen Cart v1.5.8 through v2.3 load before the settings are read,
+  so it never saw the setting. It is now an admin observer
+  (`admin/includes/classes/observers/auto.social_contact_footer_admin.php`),
+  which every supported release builds after the settings are read. v2.2 and
+  later were not affected, because they refresh the name by themselves.
+
+Upgrading: put the v1.0.7 folder beside the old one and click **Upgrade** in
+Admin > Modules > Plugin Manager. Your settings and subscribers are kept.
+
 ## [1.0.6] — 2026-12-02
 
 Nothing changes on the storefront or in the settings.
@@ -290,6 +310,7 @@ its customers. The newsletter signup is an addition rather than the point.
 - PHP: lint and the full harness suite on 7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5.
 - Accessibility: WCAG 2.1 AA, with one documented brand-color deviation.
 
+[1.0.7]: https://github.com/dbltoe/Social_Contact_Footer/releases/tag/v1.0.7
 [1.0.6]: https://github.com/dbltoe/Social_Contact_Footer/releases/tag/v1.0.6
 [1.0.5]: https://github.com/dbltoe/Social_Contact_Footer/releases/tag/v1.0.5
 [1.0.4]: https://github.com/dbltoe/Social_Contact_Footer/releases/tag/v1.0.4

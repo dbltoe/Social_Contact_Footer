@@ -1,6 +1,6 @@
 # Social Contact Footer
 
-Version 1.0.6 · Zen Cart 1.5.8 through 3.0.0 · PHP 7.4 through 8.5 · GPL v2 · by myZenCartZone.com (dbltoe)
+Version 1.0.7 · Zen Cart 1.5.8 through 3.0.0 · PHP 7.4 through 8.5 · GPL v2 · by myZenCartZone.com (dbltoe)
 
 Put your social-media accounts and your blog in front of your customers, from the storefront footer. With a newsletter signup underneath, if you want one.
 
@@ -47,7 +47,7 @@ No Composer packages, no external services, no CDN assets, no jQuery.
 
 ## Installing
 
-1. Upload the `zc_plugins/SocialContactFooter/` directory into the `zc_plugins/` directory of your store, so that it lands at `<store root>/zc_plugins/SocialContactFooter/v1.0.6/`.
+1. Upload the `zc_plugins/SocialContactFooter/` directory into the `zc_plugins/` directory of your store, so that it lands at `<store root>/zc_plugins/SocialContactFooter/v1.0.7/`.
 2. In your admin, go to **Modules → Plugin Manager**.
 3. Find *Social Contact Footer* and click **Install**.
 
@@ -362,13 +362,15 @@ The format labels `HTML` and `TEXT-Only` match Zen Cart’s own account page, be
 
 ## Upgrading
 
-1. Upload the new version directory alongside the old one, so that both the old directory and `zc_plugins/SocialContactFooter/v1.0.6/` are present. **Do not delete the old one yet** — Plugin Manager needs both to offer the upgrade.
+1. Upload the new version directory alongside the old one, so that both the old directory and `zc_plugins/SocialContactFooter/v1.0.7/` are present. **Do not delete the old one yet** — Plugin Manager needs both to offer the upgrade.
 2. Go to **Modules → Plugin Manager** and click **Upgrade**.
 3. Once it reports success, the old version directory can be deleted.
 
 **Your settings survive.** Configuration records are written so that the value belongs to you and is never reset by an upgrade, while the label, help text, ordering and input type are refreshed to the current version. Settings that no longer exist are removed, so nothing is left orphaned in your list.
 
 Uninstall followed by Install gives the same result if you prefer it. Your subscriber table is not dropped either way unless you have opted in.
+
+**Version 1.0.7** fixes the plugin's name in Plugin Manager on Zen Cart v1.5.8, v2.0 and v2.1: it now says "Mod Not Turned On" while the plugin is switched off and drops the notice once it is on. Nothing changes on the storefront or in the settings.
 
 **Version 1.0.6** replaces the old HTML readme with this guide: the ReadMe button in Plugin Manager now opens it inside the admin, for superusers, in its own window. Nothing changes on the storefront or in the settings.
 
@@ -401,7 +403,7 @@ Your template's `tpl_footer.php` does not fire the newer in-footer notifier, so 
 The stylesheet is not loading. View source and check this does not 404:
 
 ```
-zc_plugins/SocialContactFooter/v1.0.6/catalog/includes/templates/template_default/css/social_contact_footer.css
+zc_plugins/SocialContactFooter/v1.0.7/catalog/includes/templates/template_default/css/social_contact_footer.css
 ```
 
 Zen Cart’s shipped `zc_plugins/.htaccess` denies everything then explicitly re-allows `.css`, `.js` and `.html`, so on a normal Apache host this works. If your server ignores `.htaccess` — nginx, LiteSpeed without compatibility mode, or Apache with `AllowOverride None` plus its own deny rule — you may need a rule permitting those types under `zc_plugins/`.
@@ -415,7 +417,7 @@ They should not be — the visible indicator is drawn by the plugin’s own styl
 The gate script is not loading. Same check, for:
 
 ```
-zc_plugins/SocialContactFooter/v1.0.6/catalog/includes/templates/template_default/jscript/social_contact_footer.js
+zc_plugins/SocialContactFooter/v1.0.7/catalog/includes/templates/template_default/jscript/social_contact_footer.js
 ```
 
 This is deliberately not fatal. The button is rendered visible by the server and the script is the only thing that hides it, so the form still works — and the server still refuses a signup with no format chosen.
@@ -455,7 +457,7 @@ This plugin is free. If it has saved you time or money, a donation is always wel
 
 ## Changelog
 
-See `CHANGELOG.md`. Version 1.0.6 replaces the old HTML readme with this guide, opened from the ReadMe button in Plugin Manager.
+See `CHANGELOG.md`. Version 1.0.7 fixes the plugin's name in Plugin Manager on Zen Cart v1.5.8, v2.0 and v2.1; version 1.0.6 replaced the old HTML readme with this guide, opened from the ReadMe button in Plugin Manager.
 
 ## License
 

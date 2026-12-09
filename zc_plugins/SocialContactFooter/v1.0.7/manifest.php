@@ -146,8 +146,8 @@ if (defined('IS_ADMIN_FLAG') && IS_ADMIN_FLAG === true && defined('TABLE_ADMIN_P
  * `description` are frozen at whatever they were when the row was first
  * inserted, no matter how often Plugin Manager is opened.
  *
- * `scf_admin_sync_plugin_name()`, in this plugin's admin extra_functions,
- * corrects the stored row on every version. Without it this notice would be
+ * The plugin's admin observer (auto.social_contact_footer_admin.php) corrects
+ * the stored row on every version. Without it this notice would be
  * permanent on half the supported range.
  */
 $scfIsOff = defined('SCF_STATUS') && SCF_STATUS !== 'true';
@@ -170,7 +170,7 @@ $scfIsOff = defined('SCF_STATUS') && SCF_STATUS !== 'true';
  * upsert($values, ['id'], ['infs']), so the description is written by the INSERT
  * that creates the row and never again. Anything state-dependent there freezes at
  * whatever was true on the very first scan. The name is rewritten directly by
- * admin/includes/functions/extra_functions/social_contact_footer_admin.php, which
+ * admin/includes/classes/observers/auto.social_contact_footer_admin.php, which
  * is what lets the notice clear when the switch is turned on.
  */
 $scfName = 'Social Contact Footer';
@@ -197,7 +197,7 @@ $scfLinks =
     . '</div>';
 
 return [
-    'pluginVersion' => 'v1.0.6',
+    'pluginVersion' => 'v1.0.7',
     'pluginName' => $scfName,
     'pluginDescription' =>
         'Adds an owner-configurable block to the storefront footer: social-media icons, '
@@ -219,7 +219,7 @@ return [
     // the original INSERT put there. v2.2 and later use upsertMany(), which
     // refreshes it on every scan.
     'pluginId' => 2447,
-    'zcVersions' => ['v158', 'v200', 'v210', 'v220', 'v230', 'v300'],
+    'zcVersions' => ['v1.5.8', 'v2.0.0', 'v2.1.0', 'v2.2.0', 'v2.3.0', 'v3.0.0'],
     'changelog' => 'changelog.txt',
     'github_repo' => $scfGithubUrl,
     'pluginGroups' => [],

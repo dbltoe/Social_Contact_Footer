@@ -161,10 +161,15 @@ Two consequences the plugin has to live with:
 - **State-dependent text cannot live in the manifest.** The "Mod Not Turned On"
   notice would be permanent on those releases: the owner switches the plugin on
   and Plugin Manager keeps saying it is off, forever. The notice is therefore
-  written to `plugin_control.name` directly by
-  `admin/includes/functions/extra_functions/social_contact_footer_admin.php`,
-  which every release loads on every admin page, and cleared by the uninstaller
-  — because once uninstalled, nothing of ours loads to fix it.
+  written to `plugin_control.name` directly by the plugin's admin observer,
+  `admin/includes/classes/observers/auto.social_contact_footer_admin.php`, and
+  cleared by the uninstaller — because once uninstalled, nothing of ours
+  loads to fix it. It is an observer and not an `extra_functions` file because
+  v1.5.8 through v2.3 load a plugin's admin `extra_functions` in
+  `application_bootstrap.php`, before `init_db_config_read.php` has defined the
+  configuration constants, so a check there never sees `SCF_STATUS` (that was
+  the fault in v1.0.6 and earlier). `init_observers.php` builds admin observers
+  after the configuration is read, on every supported release.
 - **Whether the ReadMe button is shown is captured once on v1.5.8–v2.1.** The
   button is left out for an admin who is not a superuser, and those releases
   keep the `description` they first saw (the installer saves it again at

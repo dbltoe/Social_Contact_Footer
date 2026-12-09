@@ -119,7 +119,7 @@ class ScriptedInstaller extends ScriptedInstallBase
         // Put the plugin's name back before the row stops being ours to fix.
         //
         // On v1.5.8/v2.0/v2.1 the Plugin Manager scan never rewrites
-        // plugin_control.name for an existing row, and the admin function that
+        // plugin_control.name for an existing row, and the admin observer that
         // keeps it honest stops loading the moment the plugin is uninstalled.
         // Skipping this would leave "Social Contact Footer - Mod Not Turned On"
         // sitting in the Not Installed list permanently.

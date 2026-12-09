@@ -16,7 +16,7 @@ zc_plugins/SocialContactFooter/
 Upload it so it lands at:
 
 ```
-<your store root>/zc_plugins/SocialContactFooter/v1.0.6/
+<your store root>/zc_plugins/SocialContactFooter/v1.0.7/
 ```
 
 That directory should contain `manifest.php`, `README.md`, `changelog.txt`,
@@ -78,7 +78,7 @@ Every setting is documented in [CONFIGURATION.md](CONFIGURATION.md).
 ## Upgrading
 
 1. Upload the new version directory alongside the old one, so that both the
-   old directory and `zc_plugins/SocialContactFooter/v1.0.6/` are present.
+   old directory and `zc_plugins/SocialContactFooter/v1.0.7/` are present.
    **Do not delete the old one yet** — Plugin Manager needs both to offer the
    upgrade.
 2. **Modules → Plugin Manager → Upgrade.**
@@ -139,7 +139,7 @@ the template from a current release, or add this where you want the block:
 The stylesheet is not loading. View source and check this URL does not 404:
 
 ```
-zc_plugins/SocialContactFooter/v1.0.6/catalog/includes/templates/template_default/css/social_contact_footer.css
+zc_plugins/SocialContactFooter/v1.0.7/catalog/includes/templates/template_default/css/social_contact_footer.css
 ```
 
 Zen Cart's shipped `zc_plugins/.htaccess` denies everything then explicitly
@@ -153,7 +153,7 @@ rule permitting those types under `zc_plugins/`.
 The gate script is not loading. Same check as above, for:
 
 ```
-zc_plugins/SocialContactFooter/v1.0.6/catalog/includes/templates/template_default/jscript/social_contact_footer.js
+zc_plugins/SocialContactFooter/v1.0.7/catalog/includes/templates/template_default/jscript/social_contact_footer.js
 ```
 
 This is deliberately not fatal: the button is rendered visible by the server and
@@ -207,5 +207,5 @@ The ReadMe button is shown to superusers only, and the page it opens
 (`index.php?cmd=social_contact_footer_readme`) exists only while the plugin is
 installed and enabled; anyone else is sent to the admin's access-denied page.
 The same guide is `README.md` at the root of the download and in your local
-copy of the plugin at `zc_plugins/SocialContactFooter/v1.0.6/README.md`, and
+copy of the plugin at `zc_plugins/SocialContactFooter/v1.0.7/README.md`, and
 opens in any text editor.
