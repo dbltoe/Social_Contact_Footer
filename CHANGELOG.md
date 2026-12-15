@@ -3,6 +3,68 @@
 All notable changes to this project are recorded here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.8] — 2026-12-15
+
+Fixes from a full test of the plugin on Zen Cart v1.5.8 through v3.0.0. No new
+settings, and nothing to do after upgrading.
+
+### Fixed
+
+- **The CSV import works again.** Importing a list stopped with an error after
+  the first new address on PHP 8, and on PHP 7.4 it sent each imported person
+  an email with placeholder text and no confirmation link. The import's email
+  wording was defined for the storefront only; it is now defined for the admin
+  too.
+- **Tools > Send Email no longer fails on some databases.** The subscriber
+  table was created with the database's default collation. Where that differs
+  from the one Zen Cart gives its own tables, the two newsletter audiences
+  failed with "Illegal mix of collations" and took the Send Email page and the
+  Newsletter Manager with them. Install and Upgrade now give the table the
+  collation of the customers table.
+- **Disabling the plugin no longer breaks Tools > Send Email.** The audiences
+  named a table constant that stops existing while the plugin is disabled.
+  They now name the table itself and keep working.
+- **Signing up from a product page returns you to that product.** The visitor
+  was sent back to the page type only, which for a product is "product not
+  found". The rest of the address (product, category, EZ-Page) now comes back
+  with them.
+- **No more PHP warnings when an invited customer signs in.** The placeholder
+  address an invitation creates now carries the store's own country, so Zen
+  Cart can read it. The customer is still taken to Add Address at sign-in and
+  kept there until they add one. Upgrading repairs the placeholders of
+  customers already invited.
+- **The footer form leaves a confirmed subscriber's settings alone.**
+  Entering a confirmed address again answers that it is already subscribed
+  and changes nothing. The README says how a subscriber changes between HTML
+  and TEXT-Only.
+- **Subscribers without a customer account get the mail format they chose.**
+  Zen Cart reads the format from customer accounts only, so they were always
+  sent text. The plugin now supplies their choice for its own emails and for
+  newsletters.
+- **The confirm and unsubscribe links in HTML emails work.** In the HTML
+  version of the confirmation and welcome messages the link lost its token
+  (the "&" in it was encoded twice), so clicking it did nothing. The text
+  version was not affected.
+- **A store name with an ampersand shows correctly** in the footer and in
+  email subjects, instead of "&amp;".
+- **The "Your account is now active" message appears on the login page** after
+  an invitation is accepted. It was written to the footer block, which is
+  hidden on that page by default.
+- **The newsletter header image survives an upgrade.** It is copied from the
+  previous version's folder.
+- **The subscriber export is safe to open in a spreadsheet:** an address that
+  starts with =, +, - or @ is written as text.
+
+### Changed
+
+- The reply to a confirmed address entered again now reads "That address is
+  already subscribed."
+- The README says to delete the plugin folder after uninstalling, and what
+  disabling (as opposed to uninstalling) does.
+
+Upgrading: put the v1.0.8 folder beside the old one and click **Upgrade** in
+Admin > Modules > Plugin Manager. Your settings and subscribers are kept.
+
 ## [1.0.7] — 2026-12-09
 
 Plugin Manager only. Nothing changes on the storefront or in the settings.
@@ -310,6 +372,7 @@ its customers. The newsletter signup is an addition rather than the point.
 - PHP: lint and the full harness suite on 7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5.
 - Accessibility: WCAG 2.1 AA, with one documented brand-color deviation.
 
+[1.0.8]: https://github.com/dbltoe/Social_Contact_Footer/releases/tag/v1.0.8
 [1.0.7]: https://github.com/dbltoe/Social_Contact_Footer/releases/tag/v1.0.7
 [1.0.6]: https://github.com/dbltoe/Social_Contact_Footer/releases/tag/v1.0.6
 [1.0.5]: https://github.com/dbltoe/Social_Contact_Footer/releases/tag/v1.0.5

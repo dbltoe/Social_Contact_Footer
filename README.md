@@ -1,6 +1,6 @@
 # Social Contact Footer
 
-Version 1.0.7 · Zen Cart 1.5.8 through 3.0.0 · PHP 7.4 through 8.5 · GPL v2 · by myZenCartZone.com (dbltoe)
+Version 1.0.8 · Zen Cart 1.5.8 through 3.0.0 · PHP 7.4 through 8.5 · GPL v2 · by myZenCartZone.com (dbltoe)
 
 Put your social-media accounts and your blog in front of your customers, from the storefront footer. With a newsletter signup underneath, if you want one.
 
@@ -47,7 +47,7 @@ No Composer packages, no external services, no CDN assets, no jQuery.
 
 ## Installing
 
-1. Upload the `zc_plugins/SocialContactFooter/` directory into the `zc_plugins/` directory of your store, so that it lands at `<store root>/zc_plugins/SocialContactFooter/v1.0.7/`.
+1. Upload the `zc_plugins/SocialContactFooter/` directory into the `zc_plugins/` directory of your store, so that it lands at `<store root>/zc_plugins/SocialContactFooter/v1.0.8/`.
 2. In your admin, go to **Modules → Plugin Manager**.
 3. Find *Social Contact Footer* and click **Install**.
 
@@ -164,6 +164,8 @@ Three things, all automatic and none of them settings:
 2. If the address belongs to a customer account, that account’s *Newsletter* flag and email-format preference are updated, so Zen Cart’s own Newsletter Manager reaches them. If it does not, they are still reachable through the audiences this plugin registers — see Sending to them from the Newsletter Manager.
 3. You are notified, and the subscriber gets a welcome message carrying their unsubscribe link.
 
+Once somebody is confirmed, the footer form no longer changes anything about them. Typing a confirmed address into it again answers "That address is already subscribed" and leaves the record as it is, because the form cannot know who is typing. To change between HTML and TEXT-Only, a subscriber with an account uses their account page; one without unsubscribes with their link and signs up again, or you can delete the row on the subscribers page so they can.
+
 Every message this plugin sends carries an unsubscribe link, and asks the reader to add your sending address to their address book. Getting that in front of someone early is the single most effective thing a small sender can do to stay out of the junk folder.
 
 ### The spam trap
@@ -234,7 +236,7 @@ Installing adds two audiences to that drop-down. Both hold newsletter subscriber
 | **Newsletter Subscribers: Everyone (Social Contact Footer)** | Every confirmed subscriber, account or no account, de-duplicated so nobody gets two copies. This is the one to use for an ordinary newsletter. |
 | **Newsletter Subscribers: No Account Yet (Social Contact Footer)** | Only those without a customer account — the same people this page can invite to register. Useful for a message aimed at them specifically. |
 
-Each address carries the format — HTML or TEXT-Only — that the subscriber chose in the footer, so Zen Cart sends each person the version they asked for. Uninstalling removes both audiences again.
+Each address carries the format — HTML or TEXT-Only — that the subscriber chose in the footer, so Zen Cart sends each person the version they asked for. That holds for subscribers without a customer account too: Zen Cart itself looks only at customer accounts, so the plugin supplies the subscriber's own choice for its own emails and for newsletters. HTML mail still needs **Configuration → E-Mail Options → Use MIME HTML When Sending Emails** set to `true`. Uninstalling removes both audiences again.
 
 > Zen Cart skips a recipient silently when their stored email format is `NONE` or `OUT`. If one particular person never receives anything, check that column on their record before suspecting your mail server.
 
@@ -362,13 +364,15 @@ The format labels `HTML` and `TEXT-Only` match Zen Cart’s own account page, be
 
 ## Upgrading
 
-1. Upload the new version directory alongside the old one, so that both the old directory and `zc_plugins/SocialContactFooter/v1.0.7/` are present. **Do not delete the old one yet** — Plugin Manager needs both to offer the upgrade.
+1. Upload the new version directory alongside the old one, so that both the old directory and `zc_plugins/SocialContactFooter/v1.0.8/` are present. **Do not delete the old one yet** — Plugin Manager needs both to offer the upgrade.
 2. Go to **Modules → Plugin Manager** and click **Upgrade**.
 3. Once it reports success, the old version directory can be deleted.
 
 **Your settings survive.** Configuration records are written so that the value belongs to you and is never reset by an upgrade, while the label, help text, ordering and input type are refreshed to the current version. Settings that no longer exist are removed, so nothing is left orphaned in your list.
 
 Uninstall followed by Install gives the same result if you prefer it. Your subscriber table is not dropped either way unless you have opted in.
+
+**Version 1.0.8** fixes faults found by testing every part of the plugin on Zen Cart v1.5.8 through v3.0.0: the CSV import, `Tools > Send Email` on some databases and while the plugin is disabled, and where a visitor lands after signing up from a product page. Upgrading also repairs the subscriber table and the placeholder addresses of customers you have already invited, and carries your newsletter header image over from the old version folder. See `CHANGELOG.md` for the full list.
 
 **Version 1.0.7** fixes the plugin's name in Plugin Manager on Zen Cart v1.5.8, v2.0 and v2.1: it now says "Mod Not Turned On" while the plugin is switched off and drops the notice once it is on. Nothing changes on the storefront or in the settings.
 
@@ -379,6 +383,10 @@ Uninstall followed by Install gives the same result if you prefer it. Your subsc
 **Modules → Plugin Manager → Social Contact Footer → Uninstall.** This removes the configuration group, all settings and both admin menu entries.
 
 **Your subscriber list is kept by default**, so an accidental uninstall cannot destroy addresses people trusted you with. If you genuinely want it gone, set **Delete Subscribers When Uninstalling?** to `true` *before* uninstalling.
+
+Once it is uninstalled, delete the `zc_plugins/SocialContactFooter` folder from your store. If you uploaded a newsletter header image it is inside that folder, so save a copy first if you want to keep it.
+
+**Disabling is not the same as uninstalling.** While the plugin is *disabled* in Plugin Manager the footer block is gone, and so is everything the storefront did for it: confirmation and unsubscribe links in mail you have already sent do nothing until you enable it again. The two newsletter audiences keep working. If you are stopping for good, uninstall instead.
 
 Uninstalling does not reset the newsletter flag on customer accounts. Those are ordinary Zen Cart subscriptions once set, managed from **Customers** or the Newsletter Manager.
 
@@ -403,7 +411,7 @@ Your template's `tpl_footer.php` does not fire the newer in-footer notifier, so 
 The stylesheet is not loading. View source and check this does not 404:
 
 ```
-zc_plugins/SocialContactFooter/v1.0.7/catalog/includes/templates/template_default/css/social_contact_footer.css
+zc_plugins/SocialContactFooter/v1.0.8/catalog/includes/templates/template_default/css/social_contact_footer.css
 ```
 
 Zen Cart’s shipped `zc_plugins/.htaccess` denies everything then explicitly re-allows `.css`, `.js` and `.html`, so on a normal Apache host this works. If your server ignores `.htaccess` — nginx, LiteSpeed without compatibility mode, or Apache with `AllowOverride None` plus its own deny rule — you may need a rule permitting those types under `zc_plugins/`.
@@ -417,7 +425,7 @@ They should not be — the visible indicator is drawn by the plugin’s own styl
 The gate script is not loading. Same check, for:
 
 ```
-zc_plugins/SocialContactFooter/v1.0.7/catalog/includes/templates/template_default/jscript/social_contact_footer.js
+zc_plugins/SocialContactFooter/v1.0.8/catalog/includes/templates/template_default/jscript/social_contact_footer.js
 ```
 
 This is deliberately not fatal. The button is rendered visible by the server and the script is the only thing that hides it, so the form still works — and the server still refuses a signup with no format chosen.
@@ -457,7 +465,7 @@ This plugin is free. If it has saved you time or money, a donation is always wel
 
 ## Changelog
 
-See `CHANGELOG.md`. Version 1.0.7 fixes the plugin's name in Plugin Manager on Zen Cart v1.5.8, v2.0 and v2.1; version 1.0.6 replaced the old HTML readme with this guide, opened from the ReadMe button in Plugin Manager.
+See `CHANGELOG.md`. Version 1.0.8 fixes the CSV import, the `Tools > Send Email` page, the page a visitor returns to after signing up and several smaller faults. Version 1.0.7 fixes the plugin's name in Plugin Manager on Zen Cart v1.5.8, v2.0 and v2.1; version 1.0.6 replaced the old HTML readme with this guide, opened from the ReadMe button in Plugin Manager.
 
 ## License
 

@@ -1,0 +1,33 @@
+<?php
+/**
+ * Social Contact Footer -- storefront request handling.
+ *
+ * Loaded at autoload breakpoint 178 (see the plugin's auto_loaders config).
+ * All of the work lives in the plugin's extra_functions file; this script only
+ * decides whether there is anything to do.
+ *
+ * @package  SocialContactFooter
+ * @license  https://www.gnu.org/licenses/old-licenses/gpl-2.0.html GNU General Public License v2.0
+ */
+
+if (!defined('IS_ADMIN_FLAG')) {
+    die('Illegal Access');
+}
+
+if (!function_exists('scf_handle_request')) {
+    // extra_functions did not load for some reason; do nothing rather than
+    // taking the storefront down with a fatal error.
+    return;
+}
+
+// An invited customer who has not added an address yet is kept on the Add
+// Address page (v1.0.8). One session lookup for everybody else.
+if (!empty($_SESSION['scf_address_gate_needed']) && class_exists('zcObserverScfAddressGate', false)) {
+    zcObserverScfAddressGate::holdForAddress();
+}
+
+if (isset($_GET['scf_confirm']) || isset($_GET['scf_unsubscribe'])
+    || isset($_GET['scf_activate']) || isset($_POST['scf_action'])
+) {
+    scf_handle_request();
+}
