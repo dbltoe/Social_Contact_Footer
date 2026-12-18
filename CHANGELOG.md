@@ -3,6 +3,35 @@
 All notable changes to this project are recorded here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.9] — 2026-12-18
+
+For the invited customer who signs in before opening the invite link. No new
+settings, no database change, and nothing to do after upgrading.
+
+### Fixed
+
+- **An invited customer who signs in before opening the invite link is no
+  longer left guessing.** The invitation carries a password as well as the
+  link, and somebody who used the password first could browse but not buy,
+  with nothing on the store saying why. A notice at the top of every page now
+  says the account is not active yet and names the address the invitation
+  went to, with an **E-Mail Me a New Link** button. The new link replaces the
+  earlier one and the password does not change. For five minutes after any
+  link has gone out the notice says so and the button is left off.
+- **Opening the invite link while signed in now says the account is active
+  and asks for an address.** It used to end on My Account with no message,
+  and checkout could then start from the blank placeholder address. The
+  address is also asked for after Zen Cart's own activation link on v2.2 and
+  later.
+
+### Added
+
+- The new-link message has a definition for the Preview Email plugin, built
+  by the same code that sends it.
+
+Upgrading: put the v1.0.9 folder beside the old one and click **Upgrade** in
+Admin > Modules > Plugin Manager. Your settings and subscribers are kept.
+
 ## [1.0.8] — 2026-12-15
 
 Fixes from a full test of the plugin on Zen Cart v1.5.8 through v3.0.0. No new
@@ -372,6 +401,7 @@ its customers. The newsletter signup is an addition rather than the point.
 - PHP: lint and the full harness suite on 7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5.
 - Accessibility: WCAG 2.1 AA, with one documented brand-color deviation.
 
+[1.0.9]: https://github.com/dbltoe/Social_Contact_Footer/releases/tag/v1.0.9
 [1.0.8]: https://github.com/dbltoe/Social_Contact_Footer/releases/tag/v1.0.8
 [1.0.7]: https://github.com/dbltoe/Social_Contact_Footer/releases/tag/v1.0.7
 [1.0.6]: https://github.com/dbltoe/Social_Contact_Footer/releases/tag/v1.0.6

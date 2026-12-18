@@ -197,7 +197,7 @@ $scfLinks =
     . '</div>';
 
 return [
-    'pluginVersion' => 'v1.0.8',
+    'pluginVersion' => 'v1.0.9',
     'pluginName' => $scfName,
     'pluginDescription' =>
         'Adds an owner-configurable block to the storefront footer: social-media icons, '
