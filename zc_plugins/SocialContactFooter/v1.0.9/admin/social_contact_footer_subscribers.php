@@ -324,6 +324,11 @@ $totalRows = 0;
 $rows = [];
 
 if ($scfTableExists) {
+    // An invited account that became active without the invite link (Zen
+    // Cart's own activation link, or approved on the Customers page) has its
+    // invitation closed before the rows are read (v1.0.9).
+    scf_admin_settle_invitations();
+
     $countResult = $db->Execute("SELECT COUNT(*) AS total FROM $scfTable$whereClause");
     $totalRows = (int)$countResult->fields['total'];
 
@@ -665,7 +670,15 @@ $statusOptions = [
                 <td><?php echo zen_output_string_protected($row['email_format']); ?></td>
                 <td class="scf-admin-status-<?php echo $status; ?>"><?php echo $scfStatusLabels[$status] ?? ''; ?></td>
                 <td><?php
-                    if (!empty($row['invite_accepted']) || scf_admin_customer_id_for_email($row['subscriber_email']) > 0) {
+                    // An invitation that is still open says Invited, with
+                    // when (v1.0.9: it used to say Registered as soon as the
+                    // pending account existed, so Invited never showed for
+                    // the very rows that offer Send the Invitation Again).
+                    // The last branch but one is an invitation whose account
+                    // the owner has since deleted.
+                    if (!scf_admin_invite_pending($row)
+                        && (!empty($row['invite_accepted']) || scf_admin_customer_id_for_email($row['subscriber_email']) > 0)
+                    ) {
                         echo SCF_ADMIN_ACCOUNT_ACTIVE;
                     } elseif (!empty($row['invite_sent'])) {
                         // When, not just whether. Deciding whether to send

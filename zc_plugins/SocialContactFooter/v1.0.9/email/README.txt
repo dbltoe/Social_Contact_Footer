@@ -1,10 +1,10 @@
 This folder holds an optional header image for the newsletter emails this plugin
-sends -- the confirmation request, the welcome message, and the registration
-invitation.
+sends -- the confirmation request, the welcome message, the registration
+invitation, and the new-link message that can follow it.
 
 IT IS OPTIONAL, AND THERE IS NO IMAGE UNLESS YOU ADD ONE
 --------------------------------------------------------
-With no file here, those three emails go out with no image at the top at all --
+With no file here, those emails go out with no image at the top at all --
 not your store logo, nothing. That is deliberate, and it is the default.
 
 The easiest way to add one is the "Newsletter E-Mail Header Image" field on
@@ -31,7 +31,7 @@ subscriber's mail client.
 
 WHAT IT AFFECTS
 ---------------
-These three emails and nothing else. Your store's own header image is not
+These emails and nothing else. Your store's own header image is not
 touched, moved or overwritten, and order confirmations, account notices,
 contact-us replies and everything else keep the store logo exactly as they are
 now.

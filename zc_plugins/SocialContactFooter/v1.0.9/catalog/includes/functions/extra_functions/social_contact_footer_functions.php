@@ -1562,10 +1562,15 @@ function scf_pending_notice()
     // A message is printed as raw HTML, so the address is escaped here.
     $address = zen_output_string_protected((string)$invitation['subscriber_email']);
 
+    // The span is how the notice's own script finds it (see
+    // scf_pending_notice_script); it changes nothing about how the text looks.
+    $open = '<span class="scf-pending-notice">';
+    scf_pending_notice_shown(true);
+
     if (!empty($invitation['link_just_sent'])) {
         $GLOBALS['messageStack']->add(
             'header',
-            sprintf(zen_output_string_protected(scf_storefront_text('SCF_PENDING_NOTICE_SENT')), $address),
+            $open . sprintf(zen_output_string_protected(scf_storefront_text('SCF_PENDING_NOTICE_SENT')), $address) . '</span>',
             'success'
         );
         return;
@@ -1573,9 +1578,99 @@ function scf_pending_notice()
 
     $GLOBALS['messageStack']->add(
         'header',
-        sprintf(zen_output_string_protected(scf_storefront_text('SCF_PENDING_NOTICE')), $address)
+        $open . sprintf(zen_output_string_protected(scf_storefront_text('SCF_PENDING_NOTICE')), $address) . '</span>'
             . ' ' . scf_pending_resend_button(),
         'caution'
+    );
+}
+
+/**
+ * Has the notice been put on the page being built?
+ *
+ * @param bool|null $set  True to record that it has; null only asks.
+ * @return bool
+ */
+function scf_pending_notice_shown($set = null)
+{
+    static $shown = false;
+
+    if ($set !== null) {
+        $shown = (bool)$set;
+    }
+
+    return $shown;
+}
+
+/**
+ * The script that keeps a fixed menu bar off the notice, for the page head.
+ *
+ * The notice is the first thing on the page, and responsive_classic keeps its
+ * menu bar fixed over the top of the window on a phone, on every supported
+ * release: the first line of anything printed there sits under the bar. The
+ * script measures what is fixed over the notice and gives it that much room;
+ * where nothing is, it does nothing. Without JavaScript the page is as it was.
+ *
+ * Linked on its own, not with the footer block's assets: the notice shows on
+ * every page, including the ones the block is switched off for.
+ *
+ * @return string  A script element, or '' when the notice is not on this page.
+ */
+function scf_pending_notice_script()
+{
+    static $written = false;
+
+    if ($written || !scf_pending_notice_shown()) {
+        return '';
+    }
+    $written = true;
+
+    $script = scf_asset_href('jscript', 'social_contact_footer_notice.js');
+    if ($script === '') {
+        return '';
+    }
+
+    return '<script src="' . zen_output_string_protected($script) . '" defer></script>' . "\n";
+}
+
+/**
+ * Record that an invited customer's account is active, however it got there.
+ *
+ * The invite link is one way to activate the account. Zen Cart's own
+ * activation link (v2.2 and later, with E-Mail activation switched on) is
+ * another, and so is the store owner approving the customer by hand. Neither
+ * tells this plugin, so the invitation stayed open: the old invite link kept
+ * working and the subscribers page went on offering to send the invitation
+ * again, which would have replaced the password of a working account.
+ *
+ * Called from the plugin's init script for a signed-in customer whose account
+ * is approved, once per sign-in: one UPDATE that touches a row only when that
+ * customer has an invitation still open.
+ *
+ * @return void
+ */
+function scf_settle_invitation()
+{
+    global $db;
+
+    $sessionCustomer = (int)($_SESSION['customer_id'] ?? 0);
+    if ($sessionCustomer === 0) {
+        return;
+    }
+    // Remembered for the session, guests included, so this asks once.
+    $_SESSION['scf_invite_settled'] = $sessionCustomer;
+
+    $customerId = scf_signed_in_customer_id();
+    if ($customerId === 0) {
+        return;
+    }
+
+    $db->Execute(
+        "UPDATE " . scf_subscribers_table() . "
+            SET invite_accepted = now(),
+                last_modified = now()
+          WHERE customers_id = " . (int)$customerId . "
+            AND invite_sent IS NOT NULL
+            AND invite_accepted IS NULL"
     );
 }
 

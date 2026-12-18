@@ -43,3 +43,13 @@ if (!empty($_SESSION['customer_id'])
 ) {
     scf_pending_notice();
 }
+
+// An invited customer whose account is approved, by any route, has their
+// invitation closed (v1.0.9). Asked once per sign-in.
+if (!empty($_SESSION['customer_id'])
+    && (int)($_SESSION['customers_authorization'] ?? 0) === 0
+    && (int)($_SESSION['scf_invite_settled'] ?? 0) !== (int)$_SESSION['customer_id']
+    && function_exists('scf_settle_invitation')
+) {
+    scf_settle_invitation();
+}

@@ -4,8 +4,8 @@ Social Contact Footer -- changelog
 v1.0.9
 ------
 Released 2026-12-18. For the invited customer who signs in before opening the
-invite link. No new settings, no database change, and nothing to do after
-upgrading.
+invite link, and for what the subscribers page says about an invitation. No
+new settings, no database change, and nothing to do after upgrading.
 
 Fixed
 - An invited customer who signs in before opening the invite link is no longer
@@ -15,11 +15,25 @@ Fixed
   account is not active yet and names the address the invitation went to, with
   an E-Mail Me a New Link button. The new link replaces the earlier one and
   the password does not change. For five minutes after any link has gone out
-  the notice says so and the button is left off.
+  the notice says so and the button is left off. Where a template keeps a menu
+  bar fixed over the top of the window on a phone, as responsive_classic does,
+  the notice makes room for the bar.
 - Opening the invite link while signed in now says the account is active and
   asks for an address. It used to end on My Account with no message, and
   checkout could then start from the blank placeholder address. The address is
   also asked for after Zen Cart's own activation link on v2.2 and later.
+- The Account column says Invited while an invitation is open. It said
+  Registered as soon as the pending account existed, so "Invited 3 minutes
+  ago" never showed on the rows that offer Send the Invitation Again.
+- Send the Invitation Again is no longer offered for an account that is
+  already active. An invited account can become active without the invite
+  link: through Zen Cart's own activation link (v2.2 and later, when the store
+  asks new customers to confirm their email address), or because you approved
+  the customer on the Customers page. The plugin was not told, kept offering
+  the re-send, and a re-send replaced the password the customer was already
+  using. The subscribers page now goes by the customer account itself: the row
+  says Registered, the button is gone, and the unused invite link stops
+  working.
 
 Added
 - The new-link message has a definition for the Preview Email plugin, built by

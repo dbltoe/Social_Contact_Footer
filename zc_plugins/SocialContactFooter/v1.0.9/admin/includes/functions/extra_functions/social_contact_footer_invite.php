@@ -124,16 +124,68 @@ function scf_admin_invite_resendable(array $row)
         return false;
     }
 
-    // Accepted already -- the account is live and its password is the
-    // customer's own business now.
-    if (!empty($row['invite_accepted'])) {
+    // Accepted already, or the account this plugin created is gone, or it is
+    // no longer pending. See scf_admin_invite_pending().
+    return scf_admin_invite_pending($row);
+}
+
+/**
+ * Is this subscriber's invitation still open: sent, not accepted, and the
+ * account it created still there and still pending?
+ *
+ * The customers table is asked, not just the subscriber row (v1.0.9). The
+ * invite link is not the only way an invited account becomes active: Zen
+ * Cart's own activation link does it on v2.2 and later when the store has
+ * E-Mail activation switched on, and the store owner can approve the customer
+ * by hand. Neither tells this plugin. Going by the row alone, the page kept
+ * offering Send the Invitation Again for such an account, and pressing it
+ * replaced the password of a customer who was already signing in with it.
+ *
+ * @param array $row  A row from the subscribers table.
+ * @return bool
+ */
+function scf_admin_invite_pending(array $row)
+{
+    if (empty($row['invite_sent']) || !empty($row['invite_accepted'])) {
         return false;
     }
 
-    // The account this plugin created must still be there. If the owner deleted
-    // it, there is nothing to re-send *to*, and the ordinary invite path will
-    // pick the subscriber up again.
-    return scf_admin_customer_id_for_email($row['subscriber_email']) > 0;
+    // If the owner deleted the account there is nothing to re-send *to*, and
+    // the ordinary invite path will pick the subscriber up again.
+    $customer = scf_admin_customer_for_email($row['subscriber_email']);
+    if ($customer === null) {
+        return false;
+    }
+
+    // 0 is core's "approved". Anything else still waits for something.
+    return $customer['authorization'] !== 0;
+}
+
+/**
+ * Close the invitations of accounts that became active some other way.
+ *
+ * Run when the subscribers page is drawn, so the Account column and the
+ * buttons agree with the Customers page, and so an invite link that was never
+ * opened stops working once the account is active without it. The storefront
+ * does the same for a customer as they sign in (scf_settle_invitation); this
+ * covers the ones who have not been back.
+ *
+ * @return void
+ */
+function scf_admin_settle_invitations()
+{
+    global $db;
+
+    $db->Execute(
+        "UPDATE " . TABLE_SOCIAL_CONTACT_FOOTER_SUBSCRIBERS . " s
+          INNER JOIN " . TABLE_CUSTOMERS . " c ON c.customers_id = s.customers_id
+            SET s.invite_accepted = now(),
+                s.last_modified = now()
+          WHERE s.customers_id > 0
+            AND s.invite_sent IS NOT NULL
+            AND s.invite_accepted IS NULL
+            AND c.customers_authorization = 0"
+    );
 }
 
 /**
@@ -220,15 +272,37 @@ function scf_admin_invite_sent_recently(array $row)
  */
 function scf_admin_customer_id_for_email($email)
 {
+    $customer = scf_admin_customer_for_email($email);
+
+    return ($customer === null) ? 0 : $customer['id'];
+}
+
+/**
+ * The customer account for an address, with whether it may order yet.
+ *
+ * @param string $email
+ * @return array|null  ['id' => int, 'authorization' => int], or null when no
+ *                     customer account exists for the address. authorization
+ *                     is core's customers_authorization: 0 is approved.
+ */
+function scf_admin_customer_for_email($email)
+{
     global $db;
 
     $result = $db->Execute(
-        "SELECT customers_id FROM " . TABLE_CUSTOMERS . "
+        "SELECT customers_id, customers_authorization FROM " . TABLE_CUSTOMERS . "
           WHERE customers_email_address = '" . zen_db_input($email) . "'
           LIMIT 1"
     );
 
-    return $result->EOF ? 0 : (int)$result->fields['customers_id'];
+    if ($result->EOF) {
+        return null;
+    }
+
+    return [
+        'id' => (int)$result->fields['customers_id'],
+        'authorization' => (int)$result->fields['customers_authorization'],
+    ];
 }
 
 /**
@@ -406,8 +480,9 @@ function scf_admin_send_invite($subscriberId)
  *
  * The original password was hashed on the way in and never kept, so there is
  * nothing to re-send -- a new one has to be generated. That is safe precisely
- * because the account is still pending: nobody has signed in with the old one,
- * and if they had, this row would carry invite_accepted and be refused above.
+ * because the account is still pending: nobody can order with the old one, and
+ * an account that has become active -- by the invite link or any other way --
+ * is refused by scf_admin_invite_resendable() below.
  *
  * The old activation token is replaced at the same time, so a link that has
  * leaked from an undelivered mailbox stops working.

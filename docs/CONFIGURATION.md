@@ -265,8 +265,9 @@ https://yourstore.example/index.php?main_page=index&scf_unsubscribe=<token>
 ```
 
 The token never changes, so the link keeps working for the life of the
-subscription. Every message the plugin sends carries it — the confirmation
-request, the welcome message, and a registration invitation alike — and it is
+subscription. Every message the plugin sends a subscriber carries it — the confirmation
+request, the welcome message, a registration invitation and the new-link
+message that can follow it alike — and it is
 exported in the `unsubscribe_url` column of the admin CSV.
 
 **Put it in your newsletter template.** Export the CSV and use that column as a
@@ -356,7 +357,7 @@ long as the account is still pending.
 Re-sending issues a new password and a new link. That is not a choice: the
 original password was hashed on the way in and the plaintext was never kept, so
 there is nothing to repeat. It is safe because the account is still pending —
-nobody has signed in with the old one — and the previous link stops working.
+nobody can order with the old one — and the previous link stops working.
 
 For that reason the re-send is a *different message*, not the first one sent
 twice. If the original was merely slow rather than lost, the subscriber now
@@ -378,6 +379,12 @@ twice costs nothing.
 Once the subscriber accepts, both buttons are gone — they are an ordinary
 customer, managed from **Customers** like any other.
 
+The same holds when the account becomes active some other way: through Zen
+Cart's own activation link (v2.2 and later, when the store asks new customers
+to confirm their email address), or because you approved the customer on the
+**Customers** page. The *Account* column then says **Registered**, **Send the
+Invitation Again** is gone, and the unused invite link stops working.
+
 An invitation creates a customer account in *pending* state
 (`customers_authorization` = 3) — able to browse, not able to order — sets a
 generated password on it, and emails the subscriber that password with one link
@@ -386,6 +393,21 @@ followed the account stays pending and unusable, so an ignored invitation
 leaves nothing but a dormant record and changes nothing about the subscription.
 The message says so, and carries the unsubscribe link like every other message
 this plugin sends.
+
+**If they sign in before opening the link.** The invitation carries a password
+as well as the link, so some people sign in first. Their account is still
+pending: they can browse but cannot order, and Zen Cart does not tell them why.
+Until they open a link, a notice at the top of every page says the account is
+not active yet and names the address the invitation went to, with an **E-Mail
+Me a New Link** button beside it. The button sends a fresh link to that address
+and brings them back to the page they were on; the earlier link stops working
+and the password does not change. For five minutes after any link has gone out
+the notice says a link was just sent and the button is left off.
+
+A customer whose account is still pending is not asked for an address. They are
+asked on the first page after the account turns active. Where a template keeps
+a menu bar fixed over the top of the window on a phone, the notice makes room
+for it so that its first line is not covered.
 
 ---
 

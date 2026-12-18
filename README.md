@@ -213,9 +213,9 @@ Rows are skipped, and reported with their line number, when the address is missi
 
 ### The header image on these emails
 
-**The three emails this plugin sends carry no image at the top unless you add one** — not your store logo, nothing. That is the default and it needs no setting.
+**The emails this plugin sends to subscribers carry no image at the top unless you add one** — not your store logo, nothing. That is the default and it needs no setting.
 
-To add one, use **Newsletter E-Mail Header Image** on the subscribers page. Most email headers are **550 × 110** pixels, which is the size to aim for; accepted formats are `jpg`, `jpeg`, `png`, `gif` and `webp`, because Zen Cart’s own `zc_plugins/.htaccess` will not serve anything else. Nothing is resized or cropped. Whatever you upload appears at the top of the confirmation request, the welcome message and the registration invitation, and nowhere else.
+To add one, use **Newsletter E-Mail Header Image** on the subscribers page. Most email headers are **550 × 110** pixels, which is the size to aim for; accepted formats are `jpg`, `jpeg`, `png`, `gif` and `webp`, because Zen Cart’s own `zc_plugins/.htaccess` will not serve anything else. Nothing is resized or cropped. Whatever you upload appears at the top of the confirmation request, the welcome message, the registration invitation and the new-link message that can follow it, and nowhere else.
 
 > **About that generic header on your other emails.** Every release of Zen Cart from v1.5.8 to v3.0 ships the same placeholder image at `email/header.jpg` in your store root — the identical file, byte for byte — and *every other email your store sends* uses it: order confirmations, account notices, contact-us replies. So unless you have already replaced it, your customers are receiving Zen Cart’s stock artwork.
 
@@ -248,7 +248,7 @@ Only **confirmed** subscribers with no existing account are eligible. Someone wh
 
 > **The invite button disappears once the invitation has gone out, and that is correct** — the account already exists, and a second invitation must not create a second one. In its place the row offers **Send the Invitation Again**, for as long as the account is still pending.
 
-> Re-sending issues a *new* password and a *new* link. That is not a choice: the original password was hashed on the way in and the plaintext was never kept, so there is nothing to repeat. It is safe precisely because the account is still pending — nobody has signed in with the old one. The previous link stops working.
+> Re-sending issues a *new* password and a *new* link. That is not a choice: the original password was hashed on the way in and the plaintext was never kept, so there is nothing to repeat. It is safe precisely because the account is still pending — nobody can order with the old one. The previous link stops working.
 
 > Because of that, the re-send is a **different message**, not the first one sent twice. If the original was merely slow rather than lost, the subscriber is now holding both, and the second one says plainly that the earlier password and link no longer work — before it gives them the new ones. Without that they would try the older password, fail, and give up.
 
@@ -257,6 +257,8 @@ Only **confirmed** subscribers with no existing account are eligible. Someone wh
 > Every button on the page also refuses a second click while the first is still being processed, so an impatient double-click cannot become two invitations. (Export is the exception — it downloads without leaving the page, and running it twice costs nothing.)
 
 > Once the subscriber accepts, both buttons are gone for good — the password is theirs, and Zen Cart’s own **Customers** page handles them from then on.
+
+> The same holds when the account becomes active some other way: through Zen Cart’s own activation link (v2.2 and later, when your store asks new customers to confirm their email address), or because you approved the customer on the **Customers** page. The *Account* column then says *Registered*, **Send the Invitation Again** is gone, and the unused invite link stops working.
 
 An invitation:
 
@@ -273,6 +275,8 @@ The account is created without an address, so when the new customer first signs 
 Until they open a link, a notice at the top of every page says the account is not active yet and names the address the invitation went to, with an **E-Mail Me a New Link** button beside it. The button sends a fresh link to that address and brings them back to the page they were on. The earlier link stops working and the password does not change. That is the difference from **Send the Invitation Again** on the subscribers page, which issues a new password.
 
 For five minutes after any link has gone out, the notice says a link was just sent and the button is left off, so nobody can ask for one message after another.
+
+The notice is the first thing on the page. Where a template keeps a menu bar fixed over the top of the window on a phone, as responsive_classic does, the notice makes room for the bar so that its first line is not covered. That part is done by a small script, `social_contact_footer_notice.js`; with JavaScript off the notice and its button still work.
 
 A customer whose account is still pending is not asked for an address. They are asked on the first page after the account turns active, and somebody who opens the link while signed in goes straight to the Add Address page with a message that the account is now active.
 
@@ -382,7 +386,7 @@ The format labels `HTML` and `TEXT-Only` match Zen Cart’s own account page, be
 
 Uninstall followed by Install gives the same result if you prefer it. Your subscriber table is not dropped either way unless you have opted in.
 
-**Version 1.0.9** helps an invited customer who signs in with the password before opening the invite link. A notice at the top of every page now tells them the account is not active yet, with an **E-Mail Me a New Link** button, and opening the link while signed in takes them to the Add Address page with a message that the account is now active. There are no new settings and nothing to do after upgrading. See `CHANGELOG.md` for the details.
+**Version 1.0.9** helps an invited customer who signs in with the password before opening the invite link. A notice at the top of every page now tells them the account is not active yet, with an **E-Mail Me a New Link** button, and opening the link while signed in takes them to the Add Address page with a message that the account is now active. On the subscribers page, the *Account* column now says *Invited* while an invitation is open, and **Send the Invitation Again** is no longer offered once the account is active, however it became active. There are no new settings and nothing to do after upgrading. See `CHANGELOG.md` for the details.
 
 **Version 1.0.8** fixes faults found by testing every part of the plugin on Zen Cart v1.5.8 through v3.0.0: the CSV import, `Tools > Send Email` on some databases and while the plugin is disabled, and where a visitor lands after signing up from a product page. Upgrading also repairs the subscriber table and the placeholder addresses of customers you have already invited, and carries your newsletter header image over from the old version folder. See `CHANGELOG.md` for the full list.
 
@@ -477,7 +481,7 @@ This plugin is free. If it has saved you time or money, a donation is always wel
 
 ## Changelog
 
-See `CHANGELOG.md`. Version 1.0.9 adds a notice and an **E-Mail Me a New Link** button for an invited customer who signs in before opening the invite link. Version 1.0.8 fixes the CSV import, the `Tools > Send Email` page, the page a visitor returns to after signing up and several smaller faults. Version 1.0.7 fixes the plugin's name in Plugin Manager on Zen Cart v1.5.8, v2.0 and v2.1; version 1.0.6 replaced the old HTML readme with this guide, opened from the ReadMe button in Plugin Manager.
+See `CHANGELOG.md`. Version 1.0.9 adds a notice and an **E-Mail Me a New Link** button for an invited customer who signs in before opening the invite link, and corrects what the subscribers page shows and offers for an invitation. Version 1.0.8 fixes the CSV import, the `Tools > Send Email` page, the page a visitor returns to after signing up and several smaller faults. Version 1.0.7 fixes the plugin's name in Plugin Manager on Zen Cart v1.5.8, v2.0 and v2.1; version 1.0.6 replaced the old HTML readme with this guide, opened from the ReadMe button in Plugin Manager.
 
 ## License
 

@@ -67,7 +67,8 @@ class zcObserverSocialContactFooter extends base
     }
 
     /**
-     * End of <head>: link the stylesheet.
+     * End of <head>: link the stylesheet, and the notice's script when an
+     * invited customer's notice is on the page.
      *
      * This notifier is present in v1.5.8 and v3.0.0-dev alike, so the plugin's
      * appearance can live in a real, cacheable, template-overridable stylesheet
@@ -75,6 +76,13 @@ class zcObserverSocialContactFooter extends base
      */
     public function updateNotifyHtmlHeadEnd($class, $eventID, $param1 = null)
     {
+        // The invited customer's notice shows on every page, the ones the
+        // block is switched off for included, so its script is linked first
+        // and on its own (v1.0.9). Empty when the notice is not on this page.
+        if (function_exists('scf_pending_notice_script')) {
+            echo scf_pending_notice_script();
+        }
+
         if (!function_exists('scf_block_is_visible') || !scf_block_is_visible()) {
             return;
         }
