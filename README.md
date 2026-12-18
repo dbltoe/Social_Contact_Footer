@@ -268,6 +268,16 @@ The account stays pending, and unusable, until that link is followed, so an invi
 
 The account is created without an address, so when the new customer first signs in they are sent to add one, with a message saying their account has no address on file. That address becomes their primary address, and they go on to the page they were heading for.
 
+**If they sign in before opening the link.** The invitation carries a password as well as the link, so some people sign in first. Their account is still pending: they can browse but cannot order, and Zen Cart does not tell them why.
+
+Until they open a link, a notice at the top of every page says the account is not active yet and names the address the invitation went to, with an **E-Mail Me a New Link** button beside it. The button sends a fresh link to that address and brings them back to the page they were on. The earlier link stops working and the password does not change. That is the difference from **Send the Invitation Again** on the subscribers page, which issues a new password.
+
+For five minutes after any link has gone out, the notice says a link was just sent and the button is left off, so nobody can ask for one message after another.
+
+A customer whose account is still pending is not asked for an address. They are asked on the first page after the account turns active, and somebody who opens the link while signed in goes straight to the Add Address page with a message that the account is now active.
+
+The new-link message carries your header image when you have added one, like the invitation it follows.
+
 The mail is sent through `zen_mail()` in whichever format the subscriber chose, so it follows your store’s own email configuration. It tells the recipient to change the password once they are signed in.
 
 ## The privacy link

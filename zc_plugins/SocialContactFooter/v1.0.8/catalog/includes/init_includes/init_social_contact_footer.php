@@ -31,3 +31,15 @@ if (isset($_GET['scf_confirm']) || isset($_GET['scf_unsubscribe'])
 ) {
     scf_handle_request();
 }
+
+// An invited customer who signed in before opening the invite link is told,
+// at the top of every page, why they cannot buy yet and how to get the link
+// again. Last, so it follows every redirect made above and lands on the page
+// that is actually drawn. Two session lookups for everybody else: 3 is core's
+// "may browse, may not buy", the state an invitation creates.
+if (!empty($_SESSION['customer_id'])
+    && (int)($_SESSION['customers_authorization'] ?? 0) === 3
+    && function_exists('scf_pending_notice')
+) {
+    scf_pending_notice();
+}

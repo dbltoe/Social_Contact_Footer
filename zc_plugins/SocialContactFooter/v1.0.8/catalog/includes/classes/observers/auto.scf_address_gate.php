@@ -30,6 +30,14 @@
  * A customer who already has a real address while the primary still points
  * at the placeholder is repaired at sign-in, with no redirect.
  *
+ * An invited customer who signs in BEFORE opening the invite link is still
+ * pending and cannot buy, so they are not asked for an address yet. The
+ * pending-account notice (scf_pending_notice(), in the plugin's function
+ * file) sets the session flag for them, the hold below waits while the
+ * account is pending, and the address is asked for on the first page after
+ * the account turns active. Opening the invite link while signed in asks at
+ * once (askForAddress(), below).
+ *
  * Admin Add Customer ships a gate of the same kind (same session key). A store
  * running both behaves the same; whichever observer runs first does the work
  * and the other finds nothing left to do.
@@ -48,7 +56,11 @@ class zcObserverScfAddressGate extends base
     /** Where to send the customer once they have added an address; shared with Admin Add Customer. */
     public const RETURN_KEY = 'dbltoe_address_gate_return';
 
-    /** Set at sign-in while the customer has no usable address; cleared when they add one. */
+    /**
+     * Set at sign-in while the customer has no usable address, and for a
+     * pending invited customer by the pending-account notice; cleared when
+     * they add one.
+     */
     public const NEEDED_KEY = 'scf_address_gate_needed';
 
     public function __construct()
@@ -150,6 +162,13 @@ class zcObserverScfAddressGate extends base
             unset($_SESSION[self::NEEDED_KEY]);
             return;
         }
+        // Still awaiting approval: they cannot buy, so the address can wait.
+        // The flag stays. Core re-reads this value from the database on every
+        // page (init_customer_auth), so the hold starts on the first page
+        // after the account turns active.
+        if (!empty($_SESSION['customers_authorization'])) {
+            return;
+        }
 
         $page = isset($_GET['main_page']) ? (string)$_GET['main_page'] : '';
         $open = [
@@ -186,6 +205,27 @@ class zcObserverScfAddressGate extends base
         }
 
         $gate->sendToAddAddress();
+    }
+
+    /**
+     * Called when an invited customer opens the invite link while signed in.
+     *
+     * Their account has just turned active, so this is the sign-in check done
+     * now: a primary that points at the placeholder is repaired, and with no
+     * usable address at all the customer is sent to the Add Address page --
+     * in which case this redirects and does not return.
+     *
+     * @return void
+     */
+    public static function askForAddress()
+    {
+        if (!defined('FILENAME_ADDRESS_BOOK_PROCESS')) {
+            return;
+        }
+
+        // Built without the constructor, as in holdForAddress().
+        $gate = (new ReflectionClass(self::class))->newInstanceWithoutConstructor();
+        $gate->gate(null);
     }
 
     /**

@@ -82,6 +82,21 @@ $define = [
     'SCF_INVITE_ALREADY_ACCEPTED' => 'That account is already active. Please sign in below.',
     // Shown on the Add Address page when an invited customer has no address yet.
     'SCF_ADDRESS_GATE_NEEDED' => 'Your account has no address on file. Please add your address to continue.',
+    // The same two results for somebody who opens the invite link while
+    // already signed in: there is no sign-in form below to point at.
+    'SCF_INVITE_ACTIVE_NOW' => 'Your account is now active.',
+    'SCF_INVITE_ALREADY_ACTIVE' => 'Your account is already active.',
+
+    /* Invited, signed in with the E-Mailed password, invite link not opened
+     * yet. The account can browse but not buy, and Zen Cart does not say why,
+     * so this notice sits at the top of every page until the link is opened.
+     * %s is the address the invitation went to.
+     *
+     * The second wording replaces the first, and the button is left off, for
+     * five minutes after any link has gone out. */
+    'SCF_PENDING_NOTICE' => 'Your account isn\'t active yet. To activate it, please open the link in the invitation we e-mailed to %s.',
+    'SCF_PENDING_NOTICE_SENT' => 'We just e-mailed a link to %s. Please open it to activate your account. It can take a few minutes to arrive; if you don\'t see it, check your spam folder.',
+    'SCF_PENDING_BUTTON' => 'E-Mail Me a New Link',
 
     /* Subscriber emails.
      * The placeholders are the same in every template:
@@ -136,6 +151,36 @@ $define = [
         . '<p>Keep this message &mdash; you can <a href="%3$s">unsubscribe</a> at any time.</p>'
         . '<p style="font-size:0.9em">If the link does not work, copy and paste this address '
         . 'into your browser:<br>%3$s</p>',
+
+    /* The new invite link, sent by the E-Mail Me a New Link button above.
+     * Same placeholders: %1$s store name, %2$s the new link, %3$s the
+     * unsubscribe link, %4$s the address these messages are sent from.
+     *
+     * It says two things the reader needs: the earlier link is dead, and the
+     * password they already have still works. (The admin's Send the Invitation
+     * Again is the message that changes the password; this one never does.) */
+    'SCF_EMAIL_NEW_LINK_SUBJECT' => 'Your new account link for %s',
+    'SCF_EMAIL_NEW_LINK_TEXT' =>
+        "Here is the new link you asked for. Open it to activate your account "
+        . "at %1\$s:\n\n"
+        . "%2\$s\n\n"
+        . "This link replaces the one in your invitation. Your password has not "
+        . "changed.\n\n"
+        . "If you would like to unsubscribe from our Newsletters, use this link:\n"
+        . "%3\$s\n\n"
+        . "PLEASE ADD US TO YOUR ADDRESS BOOK\n"
+        . "So our messages reach your inbox rather than your junk or spam folder, "
+        . "please add this address to your contacts:\n\n    %4\$s\n",
+    'SCF_EMAIL_NEW_LINK_HTML' =>
+        '<p>Here is the new link you asked for. '
+        . '<a href="%2$s">Open it to activate your account at %1$s</a>.</p>'
+        . '<p>If the link does not work, copy and paste this address into your browser:<br>%2$s</p>'
+        . '<p>This link replaces the one in your invitation. Your password has not '
+        . 'changed.</p>'
+        . '<p>If you would like to unsubscribe from our Newsletters, '
+        . '<a href="%3$s">click unsubscribe</a>.</p>'
+        . '<p style="font-size:0.9em">Please add <strong>%4$s</strong> to your contacts so our '
+        . 'messages reach your inbox rather than your junk folder.</p>',
 
     /* Store-owner notice -- %1$s is the address, %2$s the chosen format ---- */
     'SCF_EMAIL_ADMIN_SUBJECT' => 'New footer subscriber at %s',

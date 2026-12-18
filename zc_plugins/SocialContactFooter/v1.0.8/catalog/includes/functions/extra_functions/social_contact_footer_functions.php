@@ -20,6 +20,10 @@ if (!defined('IS_ADMIN_FLAG')) {
 // email. Shared with the admin side, which sends the registration invitation.
 require_once dirname(__DIR__, 4) . '/shared/email_header.php';
 
+// The "new invite link" E-Mail and scf_storefront_text(). Shared with the
+// admin side, where Preview Email shows the same message.
+require_once dirname(__DIR__, 4) . '/shared/invite_new_link.php';
+
 /* --------------------------------------------------------------------------
  * Small helpers
  * ----------------------------------------------------------------------- */
@@ -1021,13 +1025,46 @@ function scf_handle_request()
     // Accepting a registration invitation. Sent to the login page afterwards,
     // since the emailed password is what they need next.
     if (!empty($_GET['scf_activate'])) {
-        scf_handle_activate((string)$_GET['scf_activate']);
+        $outcome = scf_handle_activate((string)$_GET['scf_activate']);
+        $hasStack = isset($GLOBALS['messageStack']) && is_object($GLOBALS['messageStack']);
+
+        // Somebody who signed in with the emailed password first and opens
+        // the link afterwards, in the same browser, has no use for the login
+        // page: it sends a signed-in customer straight on to My Account, and a
+        // message queued for it is never shown, because My Account does not
+        // print the login page's messages. They get their answer at the top
+        // of the page they land on instead, and go straight to it.
+        $signedIn = scf_signed_in_customer_id();
+        if ($hasStack && $signedIn > 0 && ($outcome['customers_id'] === 0 || $outcome['customers_id'] === $signedIn)) {
+            $message = scf_take_message();
+            $text = ($message === null) ? '' : (string)$message['text'];
+            $type = ($message === null) ? 'success' : (string)$message['type'];
+            if ($outcome['status'] === 'activated') {
+                $text = scf_storefront_text('SCF_INVITE_ACTIVE_NOW');
+            } elseif ($outcome['status'] === 'already') {
+                $text = scf_storefront_text('SCF_INVITE_ALREADY_ACTIVE');
+            }
+            if ($text !== '') {
+                $types = ['success' => 'success', 'warning' => 'caution', 'error' => 'error'];
+                $GLOBALS['messageStack']->add_session('header', $text, isset($types[$type]) ? $types[$type] : 'caution');
+            }
+
+            // The account can buy from this moment, so this is when it needs
+            // an address. With none on file the customer goes straight to the
+            // Add Address page (that call redirects and does not return).
+            if ($outcome['status'] !== 'bad' && class_exists('zcObserverScfAddressGate', false)) {
+                zcObserverScfAddressGate::askForAddress();
+            }
+
+            zen_redirect(zen_href_link(defined('FILENAME_ACCOUNT') ? FILENAME_ACCOUNT : 'account', '', 'SSL'));
+            return;
+        }
 
         // The login page is in "Hide On These Pages" by default, so the footer
         // block -- and the message it would carry -- is not drawn there. Hand
         // the message to Zen Cart's own login-page message area instead
         // (v1.0.8).
-        if (defined('FILENAME_LOGIN') && isset($GLOBALS['messageStack']) && is_object($GLOBALS['messageStack'])) {
+        if (defined('FILENAME_LOGIN') && $hasStack) {
             $message = scf_take_message();
             if ($message !== null) {
                 $types = ['success' => 'success', 'warning' => 'caution', 'error' => 'error'];
@@ -1040,6 +1077,12 @@ function scf_handle_request()
         }
 
         zen_redirect(zen_href_link(defined('FILENAME_LOGIN') ? FILENAME_LOGIN : FILENAME_DEFAULT, '', 'SSL'));
+        return;
+    }
+
+    // The "E-Mail Me a New Link" button in the pending-account notice.
+    if (isset($_POST['scf_action']) && $_POST['scf_action'] === 'invite_resend') {
+        scf_handle_invite_resend();
         return;
     }
 
@@ -1316,16 +1359,20 @@ function scf_handle_confirm($token)
  * Declining is simply not clicking. Nothing here touches their subscription.
  *
  * @param string $token
- * @return void
+ * @return array{status: string, customers_id: int}  status is 'activated',
+ *         'already' (accepted earlier) or 'bad' (no such invitation);
+ *         customers_id is the invited account, 0 when the link is bad.
  */
 function scf_handle_activate($token)
 {
     global $db;
 
+    $bad = ['status' => 'bad', 'customers_id' => 0];
+
     $token = preg_replace('~[^a-f0-9]~i', '', (string)$token);
     if (strlen($token) < 32) {
         scf_set_message(scf_lang('SCF_ERROR_BAD_TOKEN'), 'error');
-        return;
+        return $bad;
     }
 
     $result = $db->Execute(
@@ -1337,14 +1384,14 @@ function scf_handle_activate($token)
 
     if ($result->EOF || (int)$result->fields['customers_id'] === 0) {
         scf_set_message(scf_lang('SCF_ERROR_BAD_TOKEN'), 'error');
-        return;
+        return $bad;
     }
 
     $row = $result->fields;
 
     if (!empty($row['invite_accepted'])) {
         scf_set_message(scf_lang('SCF_INVITE_ALREADY_ACCEPTED'), 'warning');
-        return;
+        return ['status' => 'already', 'customers_id' => (int)$row['customers_id']];
     }
 
     // 0 = approved, mirroring core's Customer::AUTH_OK.
@@ -1374,6 +1421,8 @@ function scf_handle_activate($token)
     );
 
     scf_set_message(scf_lang('SCF_INVITE_ACCEPTED'), 'success');
+
+    return ['status' => 'activated', 'customers_id' => (int)$row['customers_id']];
 }
 
 /**
@@ -1397,6 +1446,256 @@ function scf_customers_column_exists($column)
     $cache[$column] = ($result !== false && !$result->EOF);
 
     return $cache[$column];
+}
+
+/* --------------------------------------------------------------------------
+ * Invited, signed in, invite link not opened yet
+ * ----------------------------------------------------------------------- */
+
+/**
+ * The signed-in, non-guest customer's id, or 0.
+ *
+ * @return int
+ */
+function scf_signed_in_customer_id()
+{
+    if (empty($_SESSION['customer_id'])) {
+        return 0;
+    }
+    if (function_exists('zen_in_guest_checkout') && zen_in_guest_checkout()) {
+        return 0;
+    }
+
+    return (int)$_SESSION['customer_id'];
+}
+
+/**
+ * The open invitation of the customer who is signed in, or null.
+ *
+ * "Open" means this plugin invited them and the link has not been used: the
+ * account is still at 3, core's AUTH_NO_PURCHASE, which is the state an
+ * invitation creates. An account that is pending for any other reason -- the
+ * store's own approval rules, another plugin -- has no such row, and is not
+ * this plugin's to explain.
+ *
+ * The five-minute question is asked of the database's own clock, so a server
+ * whose PHP and MySQL disagree about the time cannot open or close the window
+ * early.
+ *
+ * @return array|null  The subscriber row's relevant columns, plus
+ *                     link_just_sent (1 while a link went out under five
+ *                     minutes ago).
+ */
+function scf_pending_invitation()
+{
+    global $db;
+
+    $customerId = scf_signed_in_customer_id();
+    // init_customer_auth (autoload point 135) has just re-read this from the
+    // database, on every supported release.
+    if ($customerId === 0 || (int)($_SESSION['customers_authorization'] ?? 0) !== 3) {
+        return null;
+    }
+
+    // Read past the storefront query cache: the button's handler asks again
+    // in the same request it writes in.
+    $result = $db->Execute(
+        "SELECT subscriber_id, subscriber_email, subscriber_name, email_format, confirm_token,
+                (invite_sent IS NOT NULL AND invite_sent > DATE_SUB(now(), INTERVAL 5 MINUTE)) AS link_just_sent
+           FROM " . scf_subscribers_table() . "
+          WHERE customers_id = " . (int)$customerId . "
+            AND invite_token IS NOT NULL
+            AND invite_token <> ''
+            AND invite_accepted IS NULL
+          LIMIT 1",
+        null,
+        false,
+        0,
+        true
+    );
+
+    return $result->EOF ? null : $result->fields;
+}
+
+/**
+ * Tell an invited customer who has not opened their invite link why they
+ * cannot buy yet. Called from the plugin's init script on every storefront
+ * page, for a signed-in customer whose account is pending.
+ *
+ * Zen Cart says nothing useful to them: on v2.2 through v3.0.0 the Add to
+ * Cart button becomes an APPROVAL PENDING link that ends on My Account with
+ * no message, on v1.5.8 through v2.1 it is the plain words APPROVAL PENDING,
+ * and checkout goes to the home page. So the notice names the invitation and
+ * the address it went to, and offers to send the link again.
+ *
+ * It is added to the page being built, never to the session: this runs after
+ * every redirect the plugin makes and before the page header is drawn.
+ *
+ * @return void
+ */
+function scf_pending_notice()
+{
+    $invitation = scf_pending_invitation();
+    if ($invitation === null) {
+        return;
+    }
+
+    // A pending account cannot buy, so it is not asked for an address yet.
+    // The address gate waits on this flag and starts on the first page after
+    // the account turns active -- by this plugin's link or by core's own.
+    if (class_exists('zcObserverScfAddressGate', false)) {
+        $_SESSION[zcObserverScfAddressGate::NEEDED_KEY] = true;
+    }
+
+    // The sign-out page ends the session after this point and then draws
+    // itself: a notice there would address somebody who has just left, with a
+    // button whose form token no longer exists.
+    $page = isset($_GET['main_page']) ? (string)$_GET['main_page'] : '';
+    if ($page === (defined('FILENAME_LOGOFF') ? FILENAME_LOGOFF : 'logoff')) {
+        return;
+    }
+
+    if (!isset($GLOBALS['messageStack']) || !is_object($GLOBALS['messageStack'])) {
+        return;
+    }
+
+    // A message is printed as raw HTML, so the address is escaped here.
+    $address = zen_output_string_protected((string)$invitation['subscriber_email']);
+
+    if (!empty($invitation['link_just_sent'])) {
+        $GLOBALS['messageStack']->add(
+            'header',
+            sprintf(zen_output_string_protected(scf_storefront_text('SCF_PENDING_NOTICE_SENT')), $address),
+            'success'
+        );
+        return;
+    }
+
+    $GLOBALS['messageStack']->add(
+        'header',
+        sprintf(zen_output_string_protected(scf_storefront_text('SCF_PENDING_NOTICE')), $address)
+            . ' ' . scf_pending_resend_button(),
+        'caution'
+    );
+}
+
+/**
+ * The "E-Mail Me a New Link" button.
+ *
+ * A POST form, because asking for an E-Mail is not something a link -- or a
+ * browser fetching links ahead of time -- should be able to do; zen_draw_form()
+ * adds the session's securityToken. It posts to the home page, like the
+ * Subscribe form: Zen Cart picks an E-Mail template by the name of the page
+ * that sent the message, and the home page has none of its own.
+ *
+ * The colors are set here so the button reads the same on any template: white
+ * on #1a3b4d is 11.8:1, the target is at least 44 by 44 pixels, and nothing
+ * about it changes size on hover. A store that wants its own look can restyle
+ * .scf-resend-button.
+ *
+ * @return string
+ */
+function scf_pending_resend_button()
+{
+    $returnPage = isset($_GET['main_page']) ? preg_replace('~[^a-z0-9_]~', '', (string)$_GET['main_page']) : '';
+    $returnParams = scf_return_params($_GET);
+
+    $html = zen_draw_form(
+        'scf_invite_resend',
+        zen_href_link(FILENAME_DEFAULT, '', 'SSL'),
+        'post',
+        'class="scf-resend-form" style="display:inline-block;margin:0"'
+    );
+    $html .= zen_draw_hidden_field('scf_action', 'invite_resend');
+    $html .= zen_draw_hidden_field('scf_return', $returnPage);
+    if ($returnParams !== '') {
+        $html .= zen_draw_hidden_field('scf_return_params', $returnParams);
+    }
+    $html .= '<button type="submit" class="scf-resend-button" style="min-width:44px;min-height:44px;margin:4px 0;'
+        . 'padding:8px 16px;font:inherit;font-weight:bold;line-height:1.5;color:#ffffff;background-color:#1a3b4d;'
+        . 'border:2px solid #1a3b4d;border-radius:4px;cursor:pointer">'
+        . zen_output_string_protected(scf_storefront_text('SCF_PENDING_BUTTON'))
+        . '</button>';
+    $html .= '</form>';
+
+    return $html;
+}
+
+/**
+ * Answer the "E-Mail Me a New Link" button.
+ *
+ * Sends a fresh invite link to the address the invitation went to. The old
+ * link stops working; the account stays pending until a link is opened; the
+ * password is never touched. (The admin's Send the Invitation Again is the one
+ * that issues a new password.)
+ *
+ * At most one message every five minutes. That is decided by a single UPDATE,
+ * which claims the send only where no link has gone out in that time, so two
+ * presses arriving together cannot both send. Whatever happens here, the
+ * notice on the page the customer returns to says where things stand.
+ *
+ * @return void
+ */
+function scf_handle_invite_resend()
+{
+    global $db;
+
+    // This check is the one that counts. Core compares the session token
+    // itself only for a POST that carries an "action" field, and this form,
+    // like the Subscribe form, carries "scf_action" instead.
+    $posted = (isset($_POST['securityToken']) && is_string($_POST['securityToken'])) ? $_POST['securityToken'] : '';
+    if (empty($_SESSION['securityToken']) || !hash_equals((string)$_SESSION['securityToken'], $posted)) {
+        scf_redirect_back();
+        return;
+    }
+
+    // Signed in, pending, and invited by this plugin -- or nothing is sent.
+    $invitation = scf_pending_invitation();
+    if ($invitation === null) {
+        scf_redirect_back();
+        return;
+    }
+
+    $token = scf_make_token();
+
+    $db->Execute(
+        "UPDATE " . scf_subscribers_table() . "
+            SET invite_token = '" . $db->prepare_input($token) . "',
+                invite_sent = now(),
+                last_modified = now()
+          WHERE subscriber_id = " . (int)$invitation['subscriber_id'] . "
+            AND invite_accepted IS NULL
+            AND (invite_sent IS NULL OR invite_sent <= DATE_SUB(now(), INTERVAL 5 MINUTE))
+          LIMIT 1"
+    );
+    if ((int)$db->affectedRows() < 1) {
+        // A link went out moments ago (or this is the second of two presses).
+        scf_redirect_back();
+        return;
+    }
+
+    $email = (string)$invitation['subscriber_email'];
+    $name = trim((string)($invitation['subscriber_name'] ?? ''));
+
+    $mail = scf_compose_new_link_email(
+        scf_plain_link('scf_activate=' . $token),
+        scf_unsubscribe_url((string)$invitation['confirm_token']),
+        ($invitation['email_format'] === 'HTML') ? 'HTML' : 'TEXT'
+    );
+
+    // Preview Email: scf_invite_new_link
+    zen_mail(
+        $name !== '' ? $name : $email,
+        $email,
+        $mail['subject'],
+        $mail['text'],
+        $mail['from_name'],
+        $mail['from_address'],
+        $mail['block'],
+        $mail['module']
+    );
+
+    scf_redirect_back();
 }
 
 /**
