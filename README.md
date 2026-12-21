@@ -1,6 +1,6 @@
 # Social Contact Footer
 
-Version 1.0.9 · Zen Cart 1.5.8 through 3.0.0 · PHP 7.4 through 8.5 · GPL v2 · by myZenCartZone.com (dbltoe)
+Version 1.1.0 · Zen Cart 1.5.8 through 3.0.0 · PHP 7.4 through 8.5 · GPL v2 · by myZenCartZone.com (dbltoe)
 
 Put your social-media accounts and your blog in front of your customers, from the storefront footer. With a newsletter signup underneath, if you want one.
 
@@ -47,7 +47,7 @@ No Composer packages, no external services, no CDN assets, no jQuery.
 
 ## Installing
 
-1. Upload the `zc_plugins/SocialContactFooter/` directory into the `zc_plugins/` directory of your store, so that it lands at `<store root>/zc_plugins/SocialContactFooter/v1.0.9/`.
+1. Upload the `zc_plugins/SocialContactFooter/` directory into the `zc_plugins/` directory of your store, so that it lands at `<store root>/zc_plugins/SocialContactFooter/v1.1.0/`.
 2. In your admin, go to **Modules → Plugin Manager**.
 3. Find *Social Contact Footer* and click **Install**.
 
@@ -378,7 +378,7 @@ The format labels `HTML` and `TEXT-Only` match Zen Cart’s own account page, be
 
 ## Upgrading
 
-1. Upload the new version directory alongside the old one, so that both the old directory and `zc_plugins/SocialContactFooter/v1.0.9/` are present. **Do not delete the old one yet** — Plugin Manager needs both to offer the upgrade.
+1. Upload the new version directory alongside the old one, so that both the old directory and `zc_plugins/SocialContactFooter/v1.1.0/` are present. **Do not delete the old one yet** — Plugin Manager needs both to offer the upgrade.
 2. Go to **Modules → Plugin Manager** and click **Upgrade**.
 3. Once it reports success, the old version directory can be deleted.
 
@@ -427,7 +427,7 @@ Your template's `tpl_footer.php` does not fire the newer in-footer notifier, so 
 The stylesheet is not loading. View source and check this does not 404:
 
 ```
-zc_plugins/SocialContactFooter/v1.0.9/catalog/includes/templates/template_default/css/social_contact_footer.css
+zc_plugins/SocialContactFooter/v1.1.0/catalog/includes/templates/template_default/css/social_contact_footer.css
 ```
 
 Zen Cart’s shipped `zc_plugins/.htaccess` denies everything then explicitly re-allows `.css`, `.js` and `.html`, so on a normal Apache host this works. If your server ignores `.htaccess` — nginx, LiteSpeed without compatibility mode, or Apache with `AllowOverride None` plus its own deny rule — you may need a rule permitting those types under `zc_plugins/`.
@@ -441,7 +441,7 @@ They should not be — the visible indicator is drawn by the plugin’s own styl
 The gate script is not loading. Same check, for:
 
 ```
-zc_plugins/SocialContactFooter/v1.0.9/catalog/includes/templates/template_default/jscript/social_contact_footer.js
+zc_plugins/SocialContactFooter/v1.1.0/catalog/includes/templates/template_default/jscript/social_contact_footer.js
 ```
 
 This is deliberately not fatal. The button is rendered visible by the server and the script is the only thing that hides it, so the form still works — and the server still refuses a signup with no format chosen.

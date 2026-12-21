@@ -197,7 +197,7 @@ $scfLinks =
     . '</div>';
 
 return [
-    'pluginVersion' => 'v1.0.9',
+    'pluginVersion' => 'v1.1.0',
     'pluginName' => $scfName,
     'pluginDescription' =>
         'Adds an owner-configurable block to the storefront footer: social-media icons, '
@@ -219,7 +219,7 @@ return [
     // the original INSERT put there. v2.2 and later use upsertMany(), which
     // refreshes it on every scan.
     'pluginId' => 2447,
-    'zcVersions' => ['v1.5.8', 'v2.0.0', 'v2.1.0', 'v2.2.0', 'v2.3.0', 'v3.0.0'],
+    'zcVersions' => ['v1.5.8', 'v2.0.0', 'v2.0.1', 'v2.0.2', 'v2.1.0', 'v2.1.1', 'v2.2.0', 'v2.2.1', 'v2.2.2', 'v2.2.3', 'v2.3.0', 'v3.0.0'],
     'changelog' => 'changelog.txt',
     'github_repo' => $scfGithubUrl,
     'pluginGroups' => [],

@@ -3,6 +3,14 @@
 All notable changes to this project are recorded here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] — 2026-12-20
+
+Tested on Zen Cart 2.0.2, 2.1.1 and 2.2.3, which are now in the manifest's list of supported versions.
+No other changes.
+
+Upgrading: put the v1.1.0 folder beside the old one and click **Upgrade** in
+Admin > Modules > Plugin Manager. Your settings and subscribers are kept.
+
 ## [1.0.9] — 2026-12-18
 
 For the invited customer who signs in before opening the invite link, and for
@@ -416,6 +424,7 @@ its customers. The newsletter signup is an addition rather than the point.
 - PHP: lint and the full harness suite on 7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5.
 - Accessibility: WCAG 2.1 AA, with one documented brand-color deviation.
 
+[1.1.0]: https://github.com/dbltoe/Social_Contact_Footer/releases/tag/v1.1.0
 [1.0.9]: https://github.com/dbltoe/Social_Contact_Footer/releases/tag/v1.0.9
 [1.0.8]: https://github.com/dbltoe/Social_Contact_Footer/releases/tag/v1.0.8
 [1.0.7]: https://github.com/dbltoe/Social_Contact_Footer/releases/tag/v1.0.7

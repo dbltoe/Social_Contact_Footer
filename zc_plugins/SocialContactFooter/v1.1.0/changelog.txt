@@ -1,6 +1,15 @@
 Social Contact Footer -- changelog
 ==================================
 
+v1.1.0
+------
+Released 2026-12-20.
+Tested on Zen Cart 2.0.2, 2.1.1 and 2.2.3, which are now in the manifest's list of supported versions.
+No other changes.
+
+Upgrading: put the v1.1.0 folder beside the old one and click Upgrade in
+Admin > Modules > Plugin Manager. Your settings and subscribers are kept.
+
 v1.0.9
 ------
 Released 2026-12-18. For the invited customer who signs in before opening the
